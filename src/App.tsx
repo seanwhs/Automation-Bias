@@ -1,6 +1,7 @@
-import { useDeferredValue, useEffect, useState, useSyncExternalStore } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import { Moon, Sun, Link as LinkIcon } from 'lucide-react'
-import { groups, sections, type Group } from './lib/content'
+import { sections } from './lib/content'
+import { Explorer } from './components/Explorer'
 import { findings } from './data/research'
 import { Loop } from './components/Loop'
 import { Assessment } from './pages/Assessment'
@@ -22,12 +23,9 @@ const subscribe = (cb: () => void) => {
 export default function App() {
   const route = useSyncExternalStore(subscribe, () => window.location.hash.slice(1))
   const [dark, setDark] = useState(() => window.matchMedia('(prefers-color-scheme: dark)').matches)
-  const [query, setQuery] = useState('')
-  const [group, setGroup] = useState<Group>('All')
   const [done, setDone] = useState<ReadonlySet<string>>(new Set())
   const [copied, setStatus] = useState({ route: '', text: '' })
   const status = copied.route === route ? copied.text : ''
-  const q = useDeferredValue(query.trim().toLowerCase())
 
   useEffect(() => { document.documentElement.dataset.theme = dark ? 'dark' : 'light' }, [dark])
   useEffect(() => { window.scrollTo(0, 0) }, [route])
@@ -36,7 +34,6 @@ export default function App() {
   const index = current ? sections.indexOf(current) : -1
   const next = sections[index + 1]
   const Page = Object.entries(pages).find(([key]) => key === route)?.[1][1]
-  const shown = sections.filter((s) => (group === 'All' || s.group === group) && s.text.includes(q))
   const toggle = (slug: string) => {
     const copy = new Set(done)
     if (!copy.delete(slug)) copy.add(slug)
@@ -99,20 +96,14 @@ export default function App() {
               <p>Automation bias is over-relying on automated output, even when evidence against it is in front of you. Step through how it takes hold.</p>
               <Loop />
             </section>
-            <section className="band">
+            <Explorer />
+            <section className="band soft">
               <h2>Read the guide</h2>
-              <label className="block">Search the guide
-                <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} />
-              </label>
-              <div className="flex flex-wrap gap-2 py-4">
-                {groups.map((g) => <button key={g} className="btn" aria-pressed={g === group} onClick={() => setGroup(g)}>{g}</button>)}
-              </div>
               <ul>
-                {shown.map((s) => (
+                {sections.map((s) => (
                   <li key={s.slug} className="item"><a href={`#${s.slug}`}>{s.title}</a><span>{done.has(s.slug) ? 'Read' : s.group}</span></li>
                 ))}
               </ul>
-              {shown.length === 0 && <p>No sections match. Try a shorter search or choose All.</p>}
             </section>
           </>
         )}

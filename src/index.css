@@ -28,3 +28,4 @@ li.item a { font-weight:600; } .item span { font-size:.85rem; opacity:.8; }
 .prose pre { overflow-x:auto; background:var(--soft); padding:1rem; }
 .ghost { background:var(--soft); padding:1rem; margin:1rem 0; white-space:pre-wrap; max-width:48rem; }
 .ghost span { opacity:.55; }
+.tick { display:flex; gap:.5rem; padding:.2rem 0; } .tick:has(:checked) span { text-decoration:line-through; opacity:.6; } mark { background:#ffc02e; color:#10302d; } summary { cursor:pointer; }

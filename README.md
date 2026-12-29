@@ -16,6 +16,9 @@ Static React 19 + TypeScript site. `npm ci`, then `npm run dev`, `build`, `previ
 ## Added modules
 Auto-completion bias, citations, assessment and game live in `src/pages`, with their content in `src/data/modules.ts`. Scores reset when you leave the page.
 
+## Search library
+`src/data/library.ts` holds added concepts, questions, checklists and case studies, and indexes the guide. The added entries were written from general knowledge and need checking before publication.
+
 ## Dependencies and licences
 | Package | Version | Licence |
 | --- | --- | --- |

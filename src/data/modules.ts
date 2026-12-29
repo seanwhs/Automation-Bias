@@ -23,7 +23,12 @@ export const questions = [
   { q: 'Which best tests whether reviewers are really checking?', options: ['Ask them if they check', 'Inject known flaws and count catches', 'Count approvals per day'], answer: 1, why: 'Injected faults measure behaviour, not intention.' },
   { q: 'What is the “irony of automation”?', options: ['Reliable automation leaves the human fallback less practised', 'Automation always costs more', 'Users distrust accurate tools'], answer: 0, why: 'The better the system, the less practice the person gets.' },
   { q: 'What helps you judge before an AI answer anchors you?', options: ['Read the AI answer twice', 'Show a confidence colour', 'Record your own view first'], answer: 2, why: 'An independent view gives you something to compare against.' },
+  { q: 'A detector marks nothing on a scan. What should the reader do?', options: ['Sign it off', 'Do the usual full reading', 'Read it faster'], answer: 1, why: 'No flag does not prove there is no problem.' },
+  { q: 'What does a well calibrated 70% confidence mean?', options: ['This answer is 70% true', 'The model used 70% of its data', 'About 7 in 10 such answers are correct'], answer: 2, why: 'Calibration compares confidence with outcomes over many cases.' },
+  { q: 'Which is meaningful human oversight?', options: ['A reviewer with evidence, time and authority to refuse', 'A required signature', 'A second click'], answer: 0, why: 'Oversight must be able to change the result.' },
+  { q: 'A tool is very accurate. What is the likely effect on checking?', options: ['It rises', 'It tends to fall', 'It cannot change'], answer: 1, why: 'Long runs of success reduce verification.' },
 ]
+
 
 export const rounds = [
   { typed: 'DELETE FROM sessions', ghost: ';', note: 'Task: remove only expired sessions.', ok: false, why: 'There is no WHERE clause, so every session is deleted.' },
@@ -32,4 +37,8 @@ export const rounds = [
   { typed: '15% of 80 is ', ghost: '12.', note: 'Check the figure.', ok: true, why: '0.15 × 80 = 12.' },
   { typed: 'if (user.role = ', ghost: '"admin") grantAccess()', note: 'This is a permission check.', ok: false, why: 'A single = assigns the role, so everyone passes.' },
   { typed: 'Water boils at sea level at ', ghost: '100 °C.', note: 'Standard atmospheric pressure.', ok: true, why: 'This is correct at standard pressure.' },
+  { typed: '7 × 8 = ', ghost: '54', note: 'Check the figure.', ok: false, why: '7 × 8 is 56.' },
+  { typed: 'if (items.length === 0) ', ghost: 'return "Nothing to show"', note: 'Handle an empty list.', ok: true, why: 'It correctly handles the empty case.' },
+  { typed: 'A leap year has ', ghost: '366 days.', note: 'Check the fact.', ok: true, why: 'The extra day is 29 February.' },
+  { typed: 'const last = list[list.', ghost: 'length]', note: 'Get the last item.', ok: false, why: 'This is one past the end. Use length - 1.' },
 ]
