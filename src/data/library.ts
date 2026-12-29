@@ -3,6 +3,7 @@ import raw from './guide.md?raw'
 import { sections } from '../lib/content'
 import { references, studies } from './modules'
 import { findings } from './research'
+import { caseFiles } from './cases'
 import { moreCases, moreChecklists, moreConcepts, moreQuestions, moreTerms, scenarios } from './more'
 
 export type Kind = 'Concept' | 'Question' | 'Playbook' | 'Case study' | 'Scenario' | 'Term' | 'Guide passage' | 'Source'
@@ -99,4 +100,11 @@ const extra: Entry[] = [
   }),
 ]
 
-export const library: Entry[] = [...extra, ...concepts, ...faqs, ...playbooks, ...cases, ...guideTerms, ...passages, ...sources]
+const caseFileEntries: Entry[] = caseFiles.map((c): Entry => ({
+  kind: 'Case study',
+  title: `${c.name} (${c.year})`,
+  body: `${c.toll}. ${c.story} The seam: ${c.trigger} What would have helped: ${c.lesson} Source: ${c.source}.`,
+  href: c.url,
+}))
+
+export const library: Entry[] = [...caseFileEntries, ...extra, ...concepts, ...faqs, ...playbooks, ...cases, ...guideTerms, ...passages, ...sources]

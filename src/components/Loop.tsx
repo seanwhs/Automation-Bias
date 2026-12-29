@@ -12,14 +12,24 @@ const steps = [
 export function Loop() {
   const [i, setI] = useState(0)
   return (
-    <div>
-      <ol className="loop">
-        {steps.map(([name], n) => (
-          <li key={name}><button aria-pressed={n === i} onClick={() => setI(n)}>{n + 1}. {name}</button></li>
-        ))}
+    <div className='max-w-5xl'>
+      <p className='kicker mb-2'>The self-sealing loop</p>
+      <ol className='loop'>
+        {steps.map(([name]) => {
+          const n = steps.findIndex((s) => s[0] === name)
+          return (
+            <li key={name} className='h-full'>
+              <button className={`btn w-full h-full ${n === i ? 'btn-primary' : 'btn-outline'}`} aria-pressed={n === i} onClick={() => setI(n)}>
+                <b>{name}</b>
+              </button>
+            </li>
+          )
+        })}
       </ol>
-      <p className="note" aria-live="polite">{steps[i]?.[1]}</p>
-      <button className="btn" onClick={() => setI((i + 1) % steps.length)}>Next step</button>
+      <div className='alert alert mt-2 flex flex-wrap justify-between gap-3 py-3 shadow-none'>
+        <span aria-live='polite'>{steps[i]?.[1]}</span>
+        <button className='btn btn-sm btn-neutral' onClick={() => setI((i + 1) % steps.length)}>Next step →</button>
+      </div>
     </div>
   )
 }

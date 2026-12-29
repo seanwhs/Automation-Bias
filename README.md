@@ -3,25 +3,31 @@
 Static React 19 + TypeScript site. `npm ci`, then `npm run dev`, `build`, `preview`, `typecheck` or `lint`.
 
 ## Choices
-- Template: official `create-vite` `react-ts` (github.com/vitejs/vite, MIT). Small, static output suits GitHub Pages. Demo assets removed; Tailwind v4 added.
-- Design: from the sample site, a two-tier sticky header, full-width alternating bands, teal/yellow palette, light and dark. No sample branding, text or images.
+- Template: official `create-vite` `react-ts` (MIT), plus **daisyUI 5** (MIT) as the open-source Tailwind component library that supplies the look. Build stays fully static for GitHub Pages. Demo assets removed.
+- Design: a custom "field-manual / instrument-panel" daisyUI theme in two editions — `fieldguide` (dark teal + signal amber) and `fieldguide-light` (warm paper). Self-hosted variable fonts via Fontsource (Space Grotesk, Public Sans, JetBrains Mono — all MIT-licensed packages, OFL-licensed fonts). No CDN font requests, works offline.
 - Routing: URL hash, so refreshes and deep links need no `404.html`.
-- Auth: disabled (no Clerk). Native elements are used in place of shadcn/ui.
+- Auth: disabled (no Clerk). Native elements + daisyUI classes in place of shadcn/ui.
 
 ## Content
-- Original: `src/data/guide.md`, your document. The Mermaid diagram is replaced by an interactive version with condensed wording. One added section, "Experiments: Direct Evidence From the AI Era", was researched and written in this expansion.
-- Researched: `src/data/research.ts`, with source links, method labels and caveats. The home page introduction and loop wording are new summaries.
-- The original document's figures and references have not been independently verified. New evidence items were checked against primary sources on 29 Dec 2026.
+- Original: `src/data/guide.md`, your document (~12,600 words, 18 chapters). The Mermaid diagram is replaced by an interactive version with condensed wording.
+- Added by research: seven new guide chapters since the original document — direct experiments from the AI era, a composite rubber-stamp anatomy, a safety-science toolkit, the agentic-delegation problem, self-diagnosis, a 90-day program, and legal instruments — written from public sources and labelled as added.
+- Case files: `src/data/cases.ts`, 26 documented incidents (1979–2025) each tagged by failure mode (commission / omission / both), with the human-factors seam, the lesson, and a source link. Plain-language summaries; verify figures against the listed primary reports or summary articles.
+- Researched evidence: `src/data/research.ts` — 11 studies/rulings with method labels, caveats and links. The home page introduction, hero stats and loop wording are new.
+- The original document's figures and references have not been independently verified. New evidence and case items were checked against public sources on 29 Dec 2026.
 
 ## Added modules
-Auto-completion bias, citations, assessment and game live in `src/pages`, with their content in `src/data/modules.ts`. The Evidence page (`pages/Evidence.tsx`) filters `research.ts` by domain and labels each study's method. The Calibration lab (`pages/Calibration.tsx`) is a base-rate and false-positive calculator demonstrating errors of omission. Reading progress, theme, quiz and game state persist in `localStorage` via `src/lib/store.ts`; a reset control is in the footer.
+`src/pages`: Auto-completion, Citations, Assessment, Game, plus **Evidence** (filterable study cards), **Case files** (`Cases.tsx`, filter by domain/failure mode/search) and the **Calibration lab** (Bayes base-rate/false-positive calculator with presets, demonstrating errors of omission). Reading progress, theme, quiz and game state persist in `localStorage` via `src/lib/store.ts`; a reset control is in the footer.
 
 ## Search library
-`src/data/library.ts` holds added concepts, questions, checklists and case studies, and indexes the guide. The added entries were written from general knowledge and need checking before publication.
+`src/data/library.ts` holds added concepts, questions, checklists, case files and case studies, and indexes the guide. The added entries were written from general knowledge plus 2026 source checks; verify before publication.
 
 ## Dependencies and licences
 | Package | Version | Licence |
 | --- | --- | --- |
+| daisyui | 5.8.3 | MIT |
+| @fontsource-variable/space-grotesk | 6.x | MIT (font: SIL OFL) |
+| @fontsource-variable/public-sans | 6.x | MIT (font: SIL OFL) |
+| @fontsource-variable/jetbrains-mono | 6.x | MIT (font: SIL OFL) |
 | lucide-react | 1.96.0 | ISC |
 | marked | 18.4.4 | MIT |
 | react | 19.3.1 | MIT |
@@ -36,4 +42,4 @@ Auto-completion bias, citations, assessment and game live in `src/pages`, with t
 | typescript | 7.1.2 | Apache-2.0 |
 | vite | 8.4.6 | MIT |
 
-Fonts: Baloo 2 and Figtree (SIL OFL), loaded from Google Fonts.
+Fonts are self-hosted from the Fontsource packages; the earlier Google Fonts CDN import was removed.

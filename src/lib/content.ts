@@ -6,8 +6,8 @@ export type Group = (typeof groups)[number]
 export interface Section { slug: string; title: string; group: Group; html: string; text: string }
 
 const groupFor = (t: string): Group =>
-  /Glossary|Reading|Conclusion/.test(t) ? 'Reference'
-  : /Definition|Failure Modes|Why It|Manifest|Evidence|Experiments/.test(t) ? 'Understand' : 'Apply'
+  /Glossary|Reading|Conclusion|Rules/.test(t) ? 'Reference'
+  : /Definition|Failure Modes|Why It|Manifest|Evidence|Experiments|Safety|Agent|Anatomy/.test(t) ? 'Understand' : 'Apply'
 
 export const sections: Section[] = raw.split(/^## /m).slice(1).map((chunk) => {
   const [title = '', ...rest] = chunk.split('\n')

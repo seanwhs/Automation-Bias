@@ -10,6 +10,13 @@ export interface Finding {
   caveat?: string
 }
 
+export const heroStats = [
+  { k: 'Developer time', v: '+19%', d: 'slower with AI, yet felt faster (METR, 2025)' },
+  { k: 'Exam after AI tutor', v: '−17%', d: 'unaided scores fell; practice rose (PNAS, 2025)' },
+  { k: 'Unaided scanning', v: '28.4→22.4%', d: 'polyp detection after AI arrived (Lancet GH, 2025)' },
+  { k: 'AI Act oversight', v: 'Art. 14', d: 'over-reliance is a named legal risk (EU, 2024)' },
+]
+
 export const findings: Finding[] = [
   {
     title: 'AI slowed experienced developers by 19%; they felt 20% faster',

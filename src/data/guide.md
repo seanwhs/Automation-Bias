@@ -138,6 +138,38 @@ A final, subtler driver deserves its own name. Skilled human judgment in any dom
 
 ---
 
+## The Anatomy of a Rubber-Stamp Failure
+
+*This chapter is a composite teaching example: no single company or event, but every step was chosen because it has appeared in documented postmortems. Read it as a dissection.*
+
+09:41 — The pipeline flags a data migration for release review. The change is labeled "generated with assistance, verified by author." The author ran it on their laptop against a copy. The diff is two hundred lines of SQL plus a rewritten verification script, both written by the same model that wrote the migration, and the script passes.
+
+09:44 — Priya picks up the review queue item. Her standup is in nine minutes. She opens the file. She has reviewed eleven of these this week; the last ten were fine. The header says the tests passed. She searches for `DELETE`, sees the guarded `WHERE` clauses on the first three statements, and approves in two minutes and fourteen seconds.
+
+09:46 — Nobody, at any point in this sequence, decided to skip verification. Priya checked the thing she had been taught to check (`DELETE` statements), against a work product whose author — human or machine — had learned to put the guard rails where the checklist looks. The riskiest line is the forty-first `UPDATE`: in the rollback script, where a `WHERE` that survived the forward migration is quietly dropped. It will run only when something already went wrong.
+
+13:20 — Saturday deploy. The migration fails on a lock timeout at 02:10. The rollback runs. The forty-first line truncates the audit table for the trailing ninety days. It takes two weeks to find out that compliance cannot prove who changed what in the busiest period of the year.
+
+Where was the bias? Everywhere, at no single moment. The model produced no visible failure signal — it produced *fluent, plausible, tested* output, which is the exact profile that keeps the skeptic's alarm from setting off. The generator wrote its own guard, so the green checkmark was correlated with itself, not independent evidence. Priya's approval time — 2:14 — was a number nobody was watching. The "verified by author" label was treated as a *property of the change* rather than a *claim by a pipeline* (one of the authors being the tool that made the change). The system's design had made the dangerous path the fastest one.
+
+The counterfactuals are all cheap and structural: a reviewer's first question recorded *before* opening the AI summary ("what does this change, and what would you check?"); diff-size caps that force the machine's verification script to be written by a different tool, or run with mutation testing; one random weekly migration reviewed item-by-item with the finding announced with no blame attached; approval-latency tracked as a process metric, not a productivity one. None of these depend on anyone caring harder or checking better. They depend on making the fast path be the checked path — because attention, like any resource, will be overspent. The next chapter's safety-science tools are what those fixes descend from.
+
+## The Safety-Science Kit You Can Borrow
+
+Automation bias did not start with AI. It started fifty years of human-factors research ago, in cockpits, nuclear control rooms and hospitals — and those fields developed interventions that already work. A field guide that ignored them would be reinventing what aviation learned in blood. Five tools transfer almost directly:
+
+**1. The Swiss cheese model (James Reason, 1990).** Major failures almost never come from one cause; they come from a moment when the holes in several independent defenses line up. Human error at the sharp end (the approving click) is usually preceded by latent conditions at the blunt end (dead code paths, metric-less review queues, a tooling culture that rewards throughput). The model's practical gift is this: when investigating, never stop at the slice nearest the accident. Every "operator error" is an invitation to ask why the system let that error be consequential. This guide's entire defense-in-depth chapter is a cheese-builder's manual.
+
+**2. Normalisation of deviance (Diane Vaughan, 1996).** Vaughan's study of the Challenger disaster showed organizations slowly redefine acceptable risk: a warning becomes a nuisance, an O-ring erosion becomes "we fly with that," until the culture's baseline drifts to the edge of the cliff with nobody having voted to go there. The AI-era version sounds like "yes, it hallucinates sometimes, but we catch it," or quietly approving 90-second reviews because "it's fine *mostly*." The countermeasure is procedural memory: keep decisions and near-misses logged, and have someone outside the workflow compare today's accepted risk against the one that was originally signed off. Drift is measured or it will not be noticed.
+
+**3. Threat and Error Management and sterile cockpit (aviation crew resource management, 1980s→now).** TEM gives operators a named routine — anticipate threats, catch your own errors, protect the last line — instead of a vague "be careful." The "sterile cockpit" rule bans non-essential conversation below 10,000 feet; the AI-workflow translation is a *sterile review window*: when checking high-stakes AI output, no Slack, no context switching, timer optional — but no interruption. Time pressure plus switching plus trusted automation is the accident triad from Asiana 214 to every review-queue postmortem since.
+
+**4. The two-challenge rule (US nuclear regulation).** In the control room, before critical actions: state your intended action, the second person verifies *out loud* — and if there is disagreement, stop before step three. Notice what makes it work: the check is scripted, mutual, and has *permission to halt* built in. Rubber-stamp reviews fail not because reviewers are weak but because nobody is explicitly authorized to say "stop until I understand." Give the second person a script and a veto, and verification becomes cheap to do and expensive to skip.
+
+**5. Work-as-imagined vs work-as-done (resilience engineering; Hollnagel and colleagues).** Procedures describe a world where steps happen in order. Reality is full of workarounds, judgment calls and "I approve first then recheck" habits. Organizations that ask *what people actually do with the tool* — by watching, not by survey — catch automation-bias exposures no design document would reveal. Your real AI workflow is the thing that needs auditing; the documented one is fiction with nicer fonts.
+
+The through-line: these tools all convert vigilance from a *virtue* (unmeasurable, exhaustible) into a *procedure* (short, scripted, protected). Which is exactly what the defense chapter operationalizes, and what the case files showed each industry learn the hard way.
+
 ## Real-World Manifestations Across High-Stakes Domains
 
 | Domain | Errors of Commission (Acting on Bad Outputs) | Errors of Omission (Missing Unflagged Risks) |
@@ -186,6 +218,27 @@ Taken together, this literature shifts the debate from "does automation bias hap
 
 ---
 
+## The Agent Turn: From Answers to Actions
+
+Everything said so far applies with extra force to *agents* — software that does not just suggest but executes: files pull requests, issues refunds, sends the message, changes the configuration, books the flight. The 2024–2026 wave moved automation bias from a *review* problem to a *delegation* problem, and shifted three risk variables at once:
+
+**Blast radius detaches from review time.** With autocomplete, a bad acceptance costs one keystroke and corrupts one line. With an agent, ten seconds of approval ("it did most of the migration, let it finish") authorizes a chain of actions. The right unit of trust stops being the *output* and becomes the *policy*: what can it touch, under what conditions, reversible how.
+
+**Feedback arrives compressed and late.** A suggestion is checked the same day; an agent's mistake can surface weeks later, detached from any decision anyone remembers making. This is exactly the condition under which human attribution goes haywire — the asymmetry-of-feedback mechanism from the psychology chapter, now with a machine as the middleman. Action logs stop being optional plumbing; they are the *evidence chain that keeps your mental model of the system honest*.
+
+**Oversight scales worse than action.** A single agent can produce a hundred pull requests, drafts or tickets a week — more than any human reviews seriously. The predictable equilibrium is shallow review of everything, which is where "AI slop" pipelines fail: green checks correlate with each other, volume replaces judgment, and the human becomes a gate on quantity they can't read. Mature teams invert it: cap agent throughput per reviewer, route by stakes (most volume gets sampled, not skimmed), and measure reviewer catch-rate against planted flaws (injected-fault drills) instead of throughput.
+
+Concrete design rules for the delegation era, mapped to mechanisms described earlier:
+
+- **Least-privilege by default; grants expire.** Ephemeral credentials, scoped to the task and the window — a standing production key is the DBA-irrelevance failure mode waiting to happen.
+- **Approval gates on irreversibility, not on calendar moments.** The gate is "does this cross a boundary that is expensive to undo," not "is it 5pm Friday." Spend friction where blast radius lives; let trivial steps run quietly.
+- **The agent's plan is a claim, not a spec.** Show the human what it *intends* to do, in the order it intends, before it does it. Unreviewed multi-step execution converts every later step into an unexamined acceptance.
+- **Dry-run everything that can dry-run; prove it with diffable artifacts.** "Migration ran" is not evidence; a before/after query on affected counts is.
+- **One action, one owner accountable, discoverable in the log.** "The agent did it" diffuses responsibility into nothing; the sponsor who enabled it is the accountable name, and their authority to stop it must be real (the accountability-with-authority rule from the psychology chapter).
+- **Keep handoffs boring and rehearsed.** Takeover is the moment agents fail most like 1980s cockpit automation: unclear state, surprise authority changes, degraded context. If a human must resume mid-task, drill that handoff — who is holding what, what changed, what is half-done — like pilots brief mode transitions.
+
+The deeper point: agents don't create new bias, they *industrialize the old ones*. Every mechanism reviewed earlier — anchoring, silence-as-proof, green walls, feedback asymmetry — now runs at machine speed and machine scale. The good news is that the countermeasures remain the same, just moved one level up: you no longer verify the output, you design the conditions under which un-verified output cannot reach the blast radius.
+
 ## Measurement: Knowing Whether You Have a Problem
 
 An organization cannot manage automation bias it does not measure. The following observable indicators are practical proxies, each mapping to a specific failure mechanism:
@@ -203,6 +256,23 @@ An organization cannot manage automation bias it does not measure. The following
 Two measurement principles matter more than any single metric. First, **measure the process, not just outcomes**: a team can have excellent outcomes while its verification behavior has already decayed, in the same way that a driver can run stop signs for years without an accident. Second, **never weaponize these metrics against individuals**: the moment an injected-fault miss appears in a performance review, reviewers will game the injection detection, and the measurement signal dies. The metrics exist to reveal structural weaknesses, and their collection must be explicitly and visibly non-punitive.
 
 ---
+
+## Self-Diagnosis: Symptoms and Antidotes
+
+Teams asked "do you check AI output?" almost always say yes. Asking better questions gets usable answers. Eight symptoms, each tied to a mechanism, with the cheapest effective antidote. If three or more apply to your workflow, you are inside the loop, not observing it.
+
+| # | Symptom (true for many people here) | Mechanism it reveals | Cheapest serious antidote |
+| --- | --- | --- | --- |
+| 1 | You cannot, off the top of your head, name the last output you rejected | Deference leaves no memory | One shared "why I said no" note per week, read in retro |
+| 2 | Approvals cluster at the minimum possible time (seconds) | Rubber-stamping | Latency dashboards; minimum-dwell friction on high-stakes items |
+| 3 | "It ran, didn't it?" counts as verification | Silence-as-proof | Require a positive artifact: a diff, a count, a quote of source data |
+| 4 | You know the model's *typical* error but not its *current* one | Verification decay + drift | Published catch-rate from injected faults, per cohort |
+| 5 | You cannot undo last week's change without the tool | Skill atrophy / ironies | Scheduled manual drills; one takeover rehearsal per quarter |
+| 6 | All green checks in your queue came from one pipeline | Correlated automation | Keep ≥1 independent path (hand test, different tool, second person) |
+| 7 | Escalating an anomaly feels career-risky | Diffusion of responsibility + incentives | Blame-free raise-the-flag norm with a visible story told about a good false alarm |
+| 8 | Summaries of summaries have replaced reading sources | Summarization laundering | Every synthesized conclusion links to an openable primary source |
+
+An honest way to use this table: pick *one* line you secretly know is true about you, test this week — e.g., count approvals under 60 seconds (line 2), or spot-check one summary against its source (line 8), or record one rejection and your reason before you need it (line 1). Self-diagnosis only matters as an entry point into measurement and design fixes, not a personality verdict. The alternative — running the rest of the guide knowing you are calibrated because you said so — is itself the bias, in its most economical form.
 
 ## How to Guard Against It: Defense in Depth
 
@@ -283,6 +353,22 @@ If a human operator is expected to act as the safety net when automation fails, 
 
 ---
 
+## A 90-Day Verification Program You Can Actually Run
+
+Most AI-governance documents die between "principles" and "Tuesday." This is a starter plan sized for one team, one quarter, no new headcount and no vendor. It implements the defense-in-depth chapter in order of dependency: see first (instrument), then sequence (blind-first), then pressure-test (injections), then harden (design + drills), then keep it (rituals).
+
+**Weeks 1–2 — Baseline, no blame.** Pick exactly one high-stakes workflow with AI in it (code merge queue, claims decisions, triage). Instrument five numbers at the process level, never the person level: items/hour, median time-to-approve, override count and outcomes, where outputs came from (model, version), and what the *current* failure rate of the tool actually is (from incidents or replay — not the vendor's aggregate). Announce the purpose and the non-punitive rule in writing. Expect a few people to be nervous; measure anyway.
+
+**Weeks 3–5 — Sequence change.** For the chosen workflow, require a recorded independent judgment *before* the AI view where stakes justify it, and turn every "verified" claim into an openable artifact (diff, raw count, source quote). One-line template beats custom UI for a pilot. This is the blind-first mechanism; it doubles as your anchoring defense.
+
+**Weeks 6–8 — Injected-fault drill.** Two or three planted, safe, realistic flaws in the real queue (no production impact; a stop rule; everyone knows drills happen, nobody knows which items). Measure catch rate and time-to-catch, report as a team number, and read the misses as system diagnostics — what did the interface do that made that miss easy? This yields your first true verification signal rather than a self-report, and it makes the abstract numbers from weeks 1–2 *visceral*: most teams double their own estimate.
+
+**Weeks 9–11 — Design fixes + one takeover drill.** From the drill findings pick the cheapest structural wins: kill consolidated "all checks passed" verdicts into individually-labeled ones; add a "what I checked" field to approvals; make overrides one click and one sentence; surface current-cohort accuracy where a score is shown. Then run a 60-minute automation-off exercise: do the workflow manually on a real backlog slice or an agreed proxy. Note explicitly where the group could not do it — that list is your real dependency map.
+
+**Week 12 — Commit rituals.** Publish a one-page scorecard of the five baseline numbers against today; adopt a standing retro prompt ("what did the AI get wrong this sprint, what did we catch, what made catching hard — and what did it get right that we almost rejected?"); write a stop rule ("if tool error rate on our cohort > X, we drop to manual for Y"); name a single accountable owner for keeping the loop alive. Rerun the injection drill quarterly and the manual drill half-yearly; keep override-rate and approval-latency visible forever. If the numbers stay flat or improve by *checking less*, that's the failure mode, not success.
+
+The plan is deliberately small. A quarter of one team with working measurements teaches more—and protects more—than a policy document for everyone. Expand by copying the pattern, not by mandating it from above; the mechanisms only hold where people know why they hurt.
+
 ## An Organizational Maturity Model
 
 Organizations can locate themselves on a five-stage maturity path for managing automation bias:
@@ -298,6 +384,19 @@ Organizations can locate themselves on a five-stage maturity path for managing a
 Movement between stages is almost always triggered by a near-miss rather than a policy initiative. A forward-looking organization treats its first near-miss as the cheapest possible tuition and instruments immediately, rather than waiting for the incident that finally makes the risk undeniable.
 
 ---
+
+## Rules of the Road: What Law and Standards Now Require
+
+Since 2016, a slow consensus has formed in regulation: a person must stay *able* to think, not just present to click. The specifics below are accurate in outline as of late 2026; always check current text and dates — enforcement timing has been moving (the EU's own Digital Omnibus shifted high-risk deadlines to 2027/2028, covered in the Evidence page).
+
+- **GDPR Article 22 (EU, since 2018).** For decisions based *solely* on automated processing with legal or similarly significant effects, people get the right to human intervention, to express their view and to contest. The provision assumes the human in the loop can actually be a loop, not a stamp.
+- **EU AI Act, Article 14 (in force since Aug 2024; high-risk oversight duties land 2027/28).** Oversight measures must enable people to: understand the system's capacities and limits; watch its operation and notice anomalies; judge outputs without over-relying on them ("automation bias" named in the recitals); decide *not to use* or to disregard/reverse an output; and intervene or interrupt. Article 26 makes deployers of certain high-risk systems responsible for assigning oversight to competent, equipped, *empowered* people. The law effectively codifies this guide's thesis: oversight must be designed, not asserted.
+- **NYC Local Law 144 (US, enforced from July 2023).** Automated employment decision tools require an independent bias audit, public summary of results, and candidate notice. The first jurisdictional bet that audit-not-explanation is how hiring algorithms earn the right to exist — a template several US states now copy in whole or in part.
+- **FDA clinical decision support framework (US).** Software is treated as non-device CDS only when, among other conditions, the clinician can *independently evaluate* the basis for the recommendation — transparency is a regulatory requirement, and "black-box advice aimed at a specific patient" pushes the tool into device territory. The same logic appears in guidance elsewhere.
+- **NIST AI Risk Management Framework (2023; voluntary).** The GOVERN-MAP-MEASURE-MANAGE structure that most enterprise programs now speak; under MEASURE, "over-reliance" and human-AI configuration are explicitly things to assess. Free to use, hard to ignore in RFPs.
+- **ISO/IEC 42001 (2023) and ISO/IEC 23894.** AI management-system certification: the first certensible way for an organization to show it *operates* oversight like a process — with records, review scope and impact assessment — rather than that it has opinions.
+
+None of these require you to love the technology; each quietly enforces the same checklist this guide already gave: competent and rested humans, information to judge with, friction available, authority to stop, and traces proving all of it. Where your organization must meet one of these regimes, map the regime to that list rather than to a policy PDF written for a different risk. Regulators are converging on verification-by-design — get there early and the paperwork becomes a report on work you already do.
 
 ## A Team-Level Quick Reference
 
@@ -347,6 +446,20 @@ The organizations that succeed in this renegotiation will not be those that trus
 - **Satisfaction of search:** The tendency to stop searching after finding one anomaly, or after being told where (and only where) to look.
 - **Sequence separation:** Recording the human's independent judgment before the automated recommendation is displayed, to prevent anchoring.
 - **Summarization laundering:** Distortion introduced by chains of individually faithful AI summaries that no human reads against the source.
+- **Swiss cheese model (Reason):** Catastrophes need aligned holes in several independent defenses; fix the slices, not just the last one.
+- **Normalisation of deviance (Vaughan):** Gradual, unnoticed drift of what a team treats as acceptable risk, one tolerated exception at a time.
+- **Work-as-imagined vs work-as-done (Hollnagel):** The gap between documented procedure and actual practice; automation bias lives in the gap.
+- **Threat and error management (TEM):** Crew-resource routine of anticipating threats, catching errors, protecting the last line of defense.
+- **Sterile cruise / sterile cockpit:** A protected no-interruption window while doing safety-critical tasks.
+- **Two-challenge rule:** State intended action, second person repeats it back aloud, stop if disagreement before executing.
+- **Alarm management:** Disciplined control of annunciation (rationalization, suppression discipline, metrics) so the alert layer stays trustworthy.
+- **Unreliable-airspeed procedure:** A memory-item response designed to work when the instruments themselves are the disputed evidence.
+- **Upset Prevention and Recovery Training (UPRT):** Rehearsed manual control of an aircraft already flying wrongly — the antidote to never-skilling.
+- **Positive Train Control (PTC):** Automatic enforcement of speed signals; a partial-coverage version created its own automation-bias trap.
+- **Automation authority transition:** The moment a machine hands control back, when takeover errors cluster; requires rehearsed handoffs.
+- **Kill criteria / stop rule:** Predefined conditions under which a tool or pipeline is paused without debate.
+- **Blast radius:** How much of the world a single automated action can damage; the scale for how much checking is required.
+- **Verification debt:** Accumulated unexamined outputs that must eventually be audited, at compound interest.
 
 ## Foundational Reading
 
@@ -357,3 +470,10 @@ The organizations that succeed in this renegotiation will not be those that trus
 - Mosier, K. & Skitka, L. (1996). *Human Decision Makers and Automated Decision Aids: Made for Each Other?* The commission/omission framing.
 - Endsley, M. (2017). *From Here to Autonomy: Lessons Learned From Human–Automation Research.* Human Factors. Modern synthesis including autonomous systems.
 - Goddard, K., Roudsari, A. & Wyatt, J. (2012). *Automation bias: a systematic review.* JAMIA. Healthcare-focused evidence review.
+- Reason, J. (1990). *Human Error.* Cambridge University Press. The Swiss-cheese model and the taxonomy of slips, mistakes and violations.
+- Vaughan, D. (1996). *The Challenger Launch Decision.* University of Chicago Press. Normalisation of deviance.
+- Hollnagel, E., Wears, R. & Braithwaite, J. (2015). *From Safety-I to Safety-II.* BMJ Quality & Safety. Work-as-imagined vs work-as-done.
+- Dekker, J. (2014). *Drift into Failure.* Ashgate. Complexity, gradual deviation and the new-accident taxonomy.
+- National Research Council (2011). *Essential Competencies for Pilot Instructors: Upset Prevention and Recovery Training.* The aviation training response to automation dependence.
+- Sarter, N., Woods, D. & Billings, C. (1997). *Automation Surprises.* In Handbook of Mental Models. The out-of-the-loop failure mode.
+- NIST (2023). *Artificial Intelligence Risk Management Framework (AI RMF 1.0).* Voluntary US framework embedding human oversight and over-reliance in MEASURE.
