@@ -1,9 +1,9 @@
-import { useState } from 'react'
+import { useStored } from '../lib/store'
 import { rounds } from '../data/modules'
 
 export function Game() {
-  const [i, setI] = useState(0)
-  const [choices, setChoices] = useState<boolean[]>([])
+  const [i, setI] = useStored('ab.game.step', 0)
+  const [choices, setChoices] = useStored<boolean[]>('ab.game.choices', [])
   const round = rounds[i]
   const choice = choices[i]
   const badAccepted = rounds.filter((r, n) => !r.ok && choices[n] === true).length

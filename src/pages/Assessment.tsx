@@ -1,9 +1,9 @@
-import { useState } from 'react'
+import { useStored } from '../lib/store'
 import { questions } from '../data/modules'
 
 export function Assessment() {
-  const [picked, setPicked] = useState<Record<number, number>>({})
-  const [marked, setMarked] = useState(false)
+  const [picked, setPicked] = useStored<Record<number, number>>('ab.quiz.answers', {})
+  const [marked, setMarked] = useStored('ab.quiz', false)
   const score = questions.filter((q, i) => picked[i] === q.answer).length
   const pass = Math.ceil(questions.length * 0.8)
   const complete = Object.keys(picked).length === questions.length

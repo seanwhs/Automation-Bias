@@ -1,17 +1,21 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { Moon, Sun, Link as LinkIcon } from 'lucide-react'
 import { sections } from './lib/content'
+import { useStored } from './lib/store'
 import { Explorer } from './components/Explorer'
-import { findings } from './data/research'
 import { Loop } from './components/Loop'
 import { Assessment } from './pages/Assessment'
 import { Game } from './pages/Game'
+import { Evidence } from './pages/Evidence'
+import { Calibration } from './pages/Calibration'
 import { AutoComplete, Citations } from './pages/Sources'
 
 const pages = {
   autocomplete: ['Auto-completion bias', AutoComplete],
   assessment: ['Assessment', Assessment],
   game: ['Game', Game],
+  evidence: ['Evidence', Evidence],
+  calibration: ['Calibration lab', Calibration],
   citations: ['Citations', Citations],
 } as const
 
@@ -22,8 +26,9 @@ const subscribe = (cb: () => void) => {
 
 export default function App() {
   const route = useSyncExternalStore(subscribe, () => window.location.hash.slice(1))
-  const [dark, setDark] = useState(() => window.matchMedia('(prefers-color-scheme: dark)').matches)
-  const [done, setDone] = useState<ReadonlySet<string>>(new Set())
+  const [dark, setDark] = useStored('ab.theme', window.matchMedia('(prefers-color-scheme: dark)').matches)
+  const [doneArr, setDoneArr] = useStored<string[]>('ab.read', [])
+  const done = new Set(doneArr)
   const [copied, setStatus] = useState({ route: '', text: '' })
   const status = copied.route === route ? copied.text : ''
 
@@ -35,9 +40,9 @@ export default function App() {
   const next = sections[index + 1]
   const Page = Object.entries(pages).find(([key]) => key === route)?.[1][1]
   const toggle = (slug: string) => {
-    const copy = new Set(done)
+    const copy = new Set(doneArr)
     if (!copy.delete(slug)) copy.add(slug)
-    setDone(copy)
+    setDoneArr([...copy])
   }
 
   return (
@@ -50,8 +55,7 @@ export default function App() {
           </button>
         </div>
         <nav className="levels" aria-label="Main">
-          <a href="#" aria-current={!current && !Page && route !== 'evidence' ? 'page' : undefined}>Guide</a>
-          <a href="#evidence" aria-current={route === 'evidence' ? 'page' : undefined}>Recent evidence</a>
+          <a href="#" aria-current={!current && !Page ? 'page' : undefined}>Guide</a>
           {Object.entries(pages).map(([key, [label]]) => (
             <a key={key} href={`#${key}`} aria-current={route === key ? 'page' : undefined}>{label}</a>
           ))}
@@ -79,22 +83,16 @@ export default function App() {
           </article>
         ) : Page ? (
           <Page />
-        ) : route === 'evidence' ? (
-          <section className="band">
-            <h1>Recent evidence</h1>
-            <p>These items were researched separately and are not part of the original guide.</p>
-            {findings.map((f) => (
-              <div key={f.url} className="item">
-                <h2>{f.title}</h2><p>{f.text}</p><a href={f.url}>{f.source}</a>
-              </div>
-            ))}
-          </section>
         ) : (
           <>
             <section className="band soft">
               <h1>When the machine answers, do you stop checking?</h1>
-              <p>Automation bias is over-relying on automated output, even when evidence against it is in front of you. Step through how it takes hold.</p>
+              <p>Automation bias is over-relying on automated output, even when evidence against it is in front of you. Step through how it takes hold, test yourself, and read the experiments that measure it.</p>
               <Loop />
+              <div className="flex flex-wrap gap-3 pt-4">
+                <a className="btn" href="#calibration">Try the calibration lab</a>
+                <a className="btn" href="#assessment">Take the assessment</a>
+              </div>
             </section>
             <Explorer />
             <section className="band soft">
@@ -108,7 +106,19 @@ export default function App() {
           </>
         )}
       </main>
-      <footer className="bar py-8">Reading progress lasts until you reload the page.</footer>
+      <footer className="bar py-8 flex flex-wrap items-center gap-4 justify-between">
+        <span>Saved to this browser only: reading progress, quiz and game results.</span>
+        <button
+          className="btn"
+          onClick={() => {
+            if (!window.confirm('Clear saved progress and scores on this device?')) return
+            for (const k of Object.keys(localStorage)) if (k.startsWith('ab.')) localStorage.removeItem(k)
+            setDoneArr([])
+          }}
+        >
+          Reset saved progress
+        </button>
+      </footer>
     </>
   )
 }

@@ -166,6 +166,26 @@ Software engineering also has a **temporal** dimension most other domains lack: 
 
 ---
 
+## Experiments: Direct Evidence From the AI Era (2023–2026)
+
+For decades the core evidence for automation bias came from laboratory monitoring tasks and retrospective accident analysis. Since 2023 a new class of evidence has arrived: randomized experiments and field studies of people working *with* generative AI on realistic tasks. Several results bear directly on the mechanisms described above, and are worth knowing by name.
+
+**The self-assessment gap is measurable.** In a 2025 randomized trial by METR, sixteen experienced open-source developers worked on 246 real issues from codebases they knew intimately, half with AI tools allowed and half without. With AI they finished **19% slower**—yet before the study they expected a 24% speed-up, and *after living through the slowdown they still believed AI had made them 20% faster*. Reviewing, prompting, and waiting for generations quietly ate the time saved from typing. The disparity between felt and measured benefit is automation bias in its purest form: the tool *feels* productive, so the cost is invisible to the person paying it. (The study's own limits apply: a small, self-selected sample, one class of tools, and tasks inside familiar, high-standard repositories; METR has since reported that measuring this is getting harder as fewer developers accept AI-free control periods at all.)
+
+**Fluency plus confidence beats skepticism.** In a controlled 2026 study (Fregosi et al., AAAI-26), 184 participants solved logic puzzles with an AI advisor whose stated confidence was sometimes well-calibrated and sometimes not. Miscalibrated high confidence roughly **tripled measured automation bias** (odds ratio 0.46 versus 0.14 with calibrated scores), while low-confidence AI advice triggered the opposite failure—**conservatism bias**, rejecting even correct recommendations. The lesson for design: displaying a confidence number only helps if that number is *earned* by the model; an uncalibrated percentage is not a safeguard, it is a new vector for bias.
+
+**Hedging language measurably reduces over-reliance.** A pre-registered experiment with 404 participants (Kim et al., FAccT-24) gave people medical questions alongside a simulated LLM search answer that was wrong half the time. When the system hedged in the first person ("I'm not sure, but…"), users agreed with its wrong answers less and scored higher; abstract hedges ("it is unclear that…") had weaker, non-significant effects. Uncertainty expressed as *a mind doubting itself*—not as a disclaimer—appears to re-engage human skepticism, exactly the "no tell" problem described earlier.
+
+**Assisted performance can rise while untrained skill falls.** In a pre-registered cluster-randomized field trial with roughly 1,000 high-school students (Bastani et al., PNAS-25), an unguarded GPT-4 tutor lifted scores on *assisted* practice problems by 48%—and left students performing **17% worse than the control group on the closed-book exam immediately afterwards**. A tutor redesigned to give hints rather than solutions removed the harm but produced no measurable benefit either. Students reported no sense of lost learning. The dissociation between assisted performance and unaided capability is the "competence trap" measured to the decimal point.
+
+**Neurological engagement drops with tool support.** The EEG study "Your Brain on ChatGPT" (Kosmyna et al., MIT Media Lab, 2025—preprint, not yet peer-reviewed, small n) tracked 54 participants writing essays over four months. Brain connectivity scaled down with the amount of external support, LLM users showed the weakest engagement, and 83% of LLM-group participants could not accurately quote from an essay they had just finished writing. Treat the headline numbers as provisional; treat the direction, consistent with the behavioral studies above, as the warning.
+
+**Critical thinking correlates with who you are, not just the tool.** A survey of 319 knowledge workers (Lee et al., CHI-25) found that higher confidence *in the AI* predicted less critical-thinking effort, while higher *self*-confidence predicted more. The same evidence base also shows the effect is not symmetrical: an uncalibrated score can inflate trust, but a visible mechanism (hedging, provenance, blind-first sequences) can restore checking.
+
+Taken together, this literature shifts the debate from "does automation bias happen with AI?" to "how large is it, in whom, and under which interface?" It also supplies measurement recipes any organization can copy: record the unaided baseline, compare assisted versus unassisted outcomes, and ask users to estimate their own speed-up—then compare with the clock. The gap between the two is your automation-bias meter.
+
+---
+
 ## Measurement: Knowing Whether You Have a Problem
 
 An organization cannot manage automation bias it does not measure. The following observable indicators are practical proxies, each mapping to a specific failure mechanism:

@@ -9,12 +9,12 @@ Static React 19 + TypeScript site. `npm ci`, then `npm run dev`, `build`, `previ
 - Auth: disabled (no Clerk). Native elements are used in place of shadcn/ui.
 
 ## Content
-- Original: `src/data/guide.md`, your document. The Mermaid diagram is replaced by an interactive version with condensed wording.
-- Researched: `src/data/research.ts`, with source links. The home page introduction and loop wording are new summaries.
-- The original document's figures and references have not been independently verified.
+- Original: `src/data/guide.md`, your document. The Mermaid diagram is replaced by an interactive version with condensed wording. One added section, "Experiments: Direct Evidence From the AI Era", was researched and written in this expansion.
+- Researched: `src/data/research.ts`, with source links, method labels and caveats. The home page introduction and loop wording are new summaries.
+- The original document's figures and references have not been independently verified. New evidence items were checked against primary sources on 29 Dec 2026.
 
 ## Added modules
-Auto-completion bias, citations, assessment and game live in `src/pages`, with their content in `src/data/modules.ts`. Scores reset when you leave the page.
+Auto-completion bias, citations, assessment and game live in `src/pages`, with their content in `src/data/modules.ts`. The Evidence page (`pages/Evidence.tsx`) filters `research.ts` by domain and labels each study's method. The Calibration lab (`pages/Calibration.tsx`) is a base-rate and false-positive calculator demonstrating errors of omission. Reading progress, theme, quiz and game state persist in `localStorage` via `src/lib/store.ts`; a reset control is in the footer.
 
 ## Search library
 `src/data/library.ts` holds added concepts, questions, checklists and case studies, and indexes the guide. The added entries were written from general knowledge and need checking before publication.

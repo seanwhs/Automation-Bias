@@ -18,6 +18,13 @@ Interruptibility|People need a practical, safe way to stop or reverse an automat
 Contestability|Someone affected by a decision can learn of it, challenge it and obtain a real review.
 Independent verification|A check that does not rely on the output being checked or on the same data.
 Cognitive offloading|Using tools to hold or process information. It helps until the offloaded skill is needed.
+Self-assessment gap|The distance between how much a tool feels it helped and what a clock or test shows. Measure output, not feeling.
+Cognitive debt|Proposed cumulative loss of independent reasoning from chronic delegation to AI. Named in a 2025 EEG study; still a hypothesis.
+Conservatism bias|The opposite failure of automation bias: rejecting correct machine advice, e.g. after seeing uncalibrated low confidence.
+Appropriate reliance|Accepting the machine when it is right and refusing when it is wrong. The goal, rather than trust or distrust in general.
+Dissociation of assisted and unaided|Performance with a tool can rise while the skill to work without it falls. Test both, separately.
+Uncertainty expression|How a system words its doubt. First-person hedges ("I'm not sure") engage scrutiny more than abstract ones.
+Guardrail design for learning|Tutor or assistant design that makes the person attempt first and withholds answers, protecting unaided skill.
 `
 export const moreQuestions = `
 Why do fluent answers feel right?|Ease of reading is easily mistaken for accuracy. Judge claims against evidence, not style.
